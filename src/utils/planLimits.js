@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * planLimits.js
  * Feature/limit enforcement per plan. Reads super_admin-editable overrides
@@ -17,12 +17,12 @@ const Plan = require('../models/Plan');
 const PLAN_LIMITS = {
   // -- Old tiers -- kept exactly as before; still what's actually enforced
   // for any business whose stored plan hasn't been migrated yet (Stage 3).
-  trial:   { customers: 200,      staff: 0, ai_reply: false, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false },
-  basic:   { customers: 200,      staff: 0, ai_reply: false, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false },
-  agency:  { customers: Infinity, staff: Infinity, ai_reply: true, engine_a: true, engine_b: true, win_back: true, analytics: true, custom_templates: true },
+  trial:   { customers: 200,      staff: 0, staff_members: 0, ai_reply: false, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false },
+  basic:   { customers: 200,      staff: 0, staff_members: 0, ai_reply: false, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false },
+  agency:  { customers: Infinity, staff: Infinity, staff_members: Infinity, ai_reply: true, engine_a: true, engine_b: true, win_back: true, analytics: true, custom_templates: true },
   // A lapsed trial/paid plan falls back to this until the admin's own
   // Expired-tier settings (edited on the same Plans page) override it.
-  expired: { customers: 0,        staff: 0, ai_reply: false, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false },
+  expired: { customers: 0,        staff: 0, staff_members: 0, ai_reply: false, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false },
 
   // -- New pricing tiers (matches the Pricing & Trial Guide PDF) -- quota
   // fields (review_requests/sms/ai_replies/follow_ups/win_back_contacts,
@@ -32,15 +32,15 @@ const PLAN_LIMITS = {
   // ai_reply (boolean) is set alongside ai_replies (the real quota) since
   // that's still what current AI-reply enforcement actually reads -- every
   // tier gets *some* AI capacity per the PDF, so it's true across the board.
-  free:    { customers: 100,   staff: 0,  review_requests: 25,  sms: 0,    ai_replies: 5,   follow_ups: 0,    win_back_contacts: 0,   ai_reply: true, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false, locations: 1 },
-  starter: { customers: 1000,  staff: 1,  review_requests: 150, sms: 50,   ai_replies: 25,  follow_ups: 50,   win_back_contacts: 0,   ai_reply: true, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: true,  locations: 1 },
-  growth:  { customers: 5000,  staff: 4,  review_requests: 500, sms: 250,  ai_replies: 100, follow_ups: 250,  win_back_contacts: 100, ai_reply: true, engine_a: true,  engine_b: true,  win_back: true,  analytics: true,  custom_templates: true,  locations: 1 },
+  free:    { customers: 100,   staff: 0,  staff_members: 0,  review_requests: 25,  sms: 0,    ai_replies: 5,   follow_ups: 0,    win_back_contacts: 0,   ai_reply: true, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: false, locations: 1 },
+  starter: { customers: 1000,  staff: 1,  staff_members: 2,  review_requests: 150, sms: 50,   ai_replies: 25,  follow_ups: 50,   win_back_contacts: 0,   ai_reply: true, engine_a: false, engine_b: false, win_back: false, analytics: false, custom_templates: true,  locations: 1 },
+  growth:  { customers: 5000,  staff: 4,  staff_members: 10, review_requests: 500, sms: 250,  ai_replies: 100, follow_ups: 250,  win_back_contacts: 100, ai_reply: true, engine_a: true,  engine_b: true,  win_back: true,  analytics: true,  custom_templates: true,  locations: 1 },
   // NOTE: this replaces the *fallback* numbers for the 'pro' slug with the
   // new PDF-defined Pro tier. If you've already customized a 'pro' Plan
   // document in the Super Admin Plans page, your saved values there keep
   // taking priority over this fallback either way, exactly as before --
   // this only changes what a never-yet-customized 'pro' plan defaults to.
-  pro:     { customers: 25000, staff: 14, review_requests: 2000, sms: 1000, ai_replies: 500, follow_ups: 1000, win_back_contacts: 500, ai_reply: true, engine_a: true, engine_b: true, win_back: true, analytics: true, custom_templates: true, locations: 3 },
+  pro:     { customers: 25000, staff: 14, staff_members: 30, review_requests: 2000, sms: 1000, ai_replies: 500, follow_ups: 1000, win_back_contacts: 500, ai_reply: true, engine_a: true, engine_b: true, win_back: true, analytics: true, custom_templates: true, locations: 3 },
 };
 
 const CACHE_TTL_MS = 60 * 1000;
@@ -53,6 +53,7 @@ function hasCustomLimits(limits) {
   return !(
     limits.customers == null &&
     limits.staff == null &&
+    limits.staff_members == null &&
     !limits.ai_reply &&
     !limits.engine_a &&
     !limits.engine_b &&
@@ -71,6 +72,7 @@ function normalize(limits) {
   return {
     customers:         limits.customers == null ? Infinity : limits.customers,
     staff:             limits.staff == null ? Infinity : limits.staff,
+    staff_members:     limits.staff_members == null ? Infinity : limits.staff_members,
     ai_reply:          !!limits.ai_reply,
     engine_a:          !!limits.engine_a,
     engine_b:          !!limits.engine_b,

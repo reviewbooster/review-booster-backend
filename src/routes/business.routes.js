@@ -8,7 +8,7 @@ const asyncWrap = require('../utils/asyncWrap');
 const {
   listBusinesses, deleteBusiness, resetBusinessPassword,
   getResetRequests, getMyQrToken, getMySettings, updateMySettings, markFeatureSeen, getMyResults, setGoogleNumbers, uploadMyLogo, deleteMyLogo,
-  updateGoogleUrl, toggleSuspend, getBusinessQr, listStaff, createStaff, deleteStaff, patchStaffLocations, resetStaffPassword,
+  updateGoogleUrl, toggleSuspend, getBusinessQr, listStaff, createStaff, deleteStaff, patchStaffLocations, patchStaffPermissions, resetStaffPassword,
 } = require('../controllers/business.controller');
 const { getMyStory, saveMyStory, withdrawMyStory } = require('../controllers/successStory.controller');
 const upload = multer({
@@ -34,17 +34,23 @@ router.delete('/my-success-story', auth, roleGuard('owner'), asyncWrap(withdrawM
 router.post('/my-logo',       auth, roleGuard('owner'), upload.single('logo'), asyncWrap(uploadMyLogo));
 router.delete('/my-logo',     auth, roleGuard('owner'), asyncWrap(deleteMyLogo));
 
-// Staff management -- owner only
-router.get('/staff',          auth, roleGuard('owner'), asyncWrap(listStaff));
-router.post('/staff',         auth, roleGuard('owner'), asyncWrap(createStaff));
-router.delete('/staff/:id',   auth, roleGuard('owner'), asyncWrap(deleteStaff));
-// Phase 3 (Locations and Team, spec section 8): assign a branch manager to
-// one or more locations -- owner only. Full-replace semantics; see
+// Staff management -- owner can manage branch_manager and staff accounts;
+// a branch_manager can only manage staff accounts within their own
+// assigned location(s) -- enforced in the controller, not here.
+router.get('/staff',          auth, roleGuard('owner', 'branch_manager'), asyncWrap(listStaff));
+router.post('/staff',         auth, roleGuard('owner', 'branch_manager'), asyncWrap(createStaff));
+router.delete('/staff/:id',   auth, roleGuard('owner', 'branch_manager'), asyncWrap(deleteStaff));
+// Phase 3 (Locations and Team, spec section 8): assign a branch manager or
+// staff account to one or more locations. Full-replace semantics; see
 // business.controller.js's patchStaffLocations for details.
-router.patch('/staff/:id/locations', auth, roleGuard('owner'), asyncWrap(patchStaffLocations));
-// Regenerates a branch manager's password (real one is never recoverable)
-// and returns the new plaintext once, for the Team page's WhatsApp resend.
-router.post('/staff/:id/reset-password', auth, roleGuard('owner'), asyncWrap(resetStaffPassword));
+router.patch('/staff/:id/locations', auth, roleGuard('owner', 'branch_manager'), asyncWrap(patchStaffLocations));
+// Sets a staff account's granted permissions (never applies to a
+// branch_manager -- they have full implicit access to their own location).
+router.patch('/staff/:id/permissions', auth, roleGuard('owner', 'branch_manager'), asyncWrap(patchStaffPermissions));
+// Regenerates a branch manager's or staff member's password (real one is
+// never recoverable) and returns the new plaintext once, for the Team
+// page's WhatsApp resend.
+router.post('/staff/:id/reset-password', auth, roleGuard('owner', 'branch_manager'), asyncWrap(resetStaffPassword));
 
 // Super-admin routes
 router.get('/',                auth, requireSuperAdmin, asyncWrap(listBusinesses));

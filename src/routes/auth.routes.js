@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * Auth routes
@@ -427,6 +427,7 @@ router.post(
         name:        user.name,
         email:       user.email,
         role:        user.role,
+        permissions: user.permissions,
         business_id: user.business_id,
         onboarding_completed: onboardingCompleted,
         location_ids:         user.location_ids,
@@ -488,6 +489,7 @@ router.post(
         name:                 user.name,
         email:                user.email,
         role:                 user.role,
+        permissions:          user.permissions,
         business_id:          user.business_id,
         must_change_password: user.must_change_password,
         onboarding_completed: onboardingCompleted,

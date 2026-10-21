@@ -35,7 +35,7 @@ const UserSchema = new Schema(
       type: String,
       required: true,
       enum: {
-        values: ['owner', 'branch_manager', 'super_admin'],
+        values: ['owner', 'branch_manager', 'staff', 'super_admin'],
         message: '{VALUE} is not a valid role',
       },
     },
@@ -47,6 +47,10 @@ const UserSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: 'Location',
       default: null,
+    },
+    permissions: {
+      type: [String],
+      default: [],
     },
     must_change_password: {
       type: Boolean,

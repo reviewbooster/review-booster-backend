@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const nodePath  = require('path');
 const multer    = require('multer');
@@ -6,6 +6,7 @@ const express   = require('express');
 const router    = express.Router();
 const auth      = require('../middleware/auth');
 const roleGuard = require('../middleware/roleGuard');
+const requirePermission = require('../middleware/requirePermission');
 const asyncWrap = require('../utils/asyncWrap');
 const { validate, validateQuery } = require('../middleware/validate');
 const { createCustomerSchema, updateCustomerSchema, listCustomersSchema } = require('../validation/customer.validation');
@@ -40,12 +41,13 @@ const upload = multer({
 
 router.use(auth);
 
-router.get('/',  roleGuard('owner', 'branch_manager'), validateQuery(listCustomersSchema), asyncWrap(listCustomers));
+router.get('/',  roleGuard('owner', 'branch_manager', 'staff'), validateQuery(listCustomersSchema), asyncWrap(listCustomers));
 
-router.post('/', roleGuard('owner'), validate(createCustomerSchema),     asyncWrap(createCustomer));
+router.post('/', roleGuard('owner', 'branch_manager', 'staff'), requirePermission('manage_customers'), validate(createCustomerSchema), asyncWrap(createCustomer));
 
 router.post('/import',
-  roleGuard('owner'),
+  roleGuard('owner', 'branch_manager', 'staff'),
+  requirePermission('manage_customers'),
   (req, res, next) => upload.single('file')(req, res, (err) => {
     if (err) return res.status(400).json({ error: err.message });
     next();
@@ -53,16 +55,16 @@ router.post('/import',
   asyncWrap(importCustomers)
 );
 
-router.get('/export',        roleGuard('owner', 'branch_manager'), asyncWrap(exportCustomers));
-router.get('/tags',          roleGuard('owner', 'branch_manager'), asyncWrap(getCustomerTags));
-router.get('/:id',           roleGuard('owner', 'branch_manager'), asyncWrap(getCustomer));
-router.get('/:id/requests',  roleGuard('owner', 'branch_manager'), asyncWrap(getCustomerRequests));
-router.get('/:id/reviews',   roleGuard('owner', 'branch_manager'), asyncWrap(getCustomerReviews));
-router.get('/:id/follow-up',           roleGuard('owner', 'branch_manager'), asyncWrap(getNextFollowUp));
-router.put('/:id/follow-up',           roleGuard('owner', 'branch_manager'), asyncWrap(setFollowUp));
-router.post('/:id/follow-up/complete', roleGuard('owner', 'branch_manager'), asyncWrap(completeFollowUp));
-router.delete('/:id/follow-up',        roleGuard('owner', 'branch_manager'), asyncWrap(cancelFollowUp));
-router.put('/:id',    roleGuard('owner'), validate(updateCustomerSchema), asyncWrap(updateCustomer));
-router.delete('/:id', roleGuard('owner'), asyncWrap(deleteCustomer));
+router.get('/export',        roleGuard('owner', 'branch_manager', 'staff'), asyncWrap(exportCustomers));
+router.get('/tags',          roleGuard('owner', 'branch_manager', 'staff'), asyncWrap(getCustomerTags));
+router.get('/:id',           roleGuard('owner', 'branch_manager', 'staff'), asyncWrap(getCustomer));
+router.get('/:id/requests',  roleGuard('owner', 'branch_manager', 'staff'), asyncWrap(getCustomerRequests));
+router.get('/:id/reviews',   roleGuard('owner', 'branch_manager', 'staff'), asyncWrap(getCustomerReviews));
+router.get('/:id/follow-up',           roleGuard('owner', 'branch_manager', 'staff'), asyncWrap(getNextFollowUp));
+router.put('/:id/follow-up',           roleGuard('owner', 'branch_manager', 'staff'), requirePermission('manage_customers'), asyncWrap(setFollowUp));
+router.post('/:id/follow-up/complete', roleGuard('owner', 'branch_manager', 'staff'), requirePermission('manage_customers'), asyncWrap(completeFollowUp));
+router.delete('/:id/follow-up',        roleGuard('owner', 'branch_manager', 'staff'), requirePermission('manage_customers'), asyncWrap(cancelFollowUp));
+router.put('/:id',    roleGuard('owner', 'branch_manager', 'staff'), requirePermission('manage_customers'), validate(updateCustomerSchema), asyncWrap(updateCustomer));
+router.delete('/:id', roleGuard('owner', 'branch_manager', 'staff'), requirePermission('manage_customers'), asyncWrap(deleteCustomer));
 
 module.exports = router;

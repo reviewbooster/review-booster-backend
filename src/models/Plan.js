@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const mongoose = require('mongoose');
 
@@ -57,6 +57,7 @@ const PlanSchema = new Schema(
     limits: {
       customers:         { type: Number, default: null, min: 0 },
       staff:             { type: Number, default: null, min: 0 },
+      staff_members:     { type: Number, default: null, min: 0 },
       ai_reply:          { type: Boolean, default: false },
       engine_a:          { type: Boolean, default: false },
       engine_b:          { type: Boolean, default: false },
