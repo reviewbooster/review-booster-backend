@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * winback.controller.js
  * "Bring them back" -- one inactivity reminder, configurable per business,
@@ -17,6 +17,7 @@ const { getWinBackDefaults } = require('../utils/winbackDefaults');
 const { canUseFeature, getEffectivePlanSlug, getPlanLimits } = require('../utils/planLimits');
 const { lockedResponse } = require('../utils/planGate');
 const { getUsageCount, recordUsage } = require('../utils/usageMeter');
+const { getLocationScopeFilter } = require('../utils/locationScope');
 
 async function getOrDefaultSettings(business_id) {
   const existing = await WinBackSettings.findOne({ business_id }).lean();
@@ -105,6 +106,19 @@ const getDueCustomers = async (req, res) => {
       return lockedResponse(res, myBusiness, { kind: 'feature', feature: 'win_back' });
     }
   }
+
+  // Branch scoping (owner/super_admin: whole business by default; a
+  // branch_manager is always scoped to their own assigned location(s) --
+  // see utils/locationScope.js). Only WHO shows up on the list is scoped
+  // this way; recency/suppression below stays business-wide so a customer
+  // already contacted by one branch isn't re-nagged by another.
+  let locationFilter;
+  try {
+    locationFilter = await getLocationScopeFilter(req);
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ error: err.message });
+  }
+
   const settings = await getOrDefaultSettings(business_id);
   if (!settings.enabled) {
     return res.json({ data: [], summary: { due_count: 0, returned_count: 0 }, settings });
@@ -114,7 +128,7 @@ const getDueCustomers = async (req, res) => {
   const businessObjectId = new mongoose.Types.ObjectId(business_id);
 
   const [customers, lastRequests] = await Promise.all([
-    Customer.find({ business_id, opted_out: false })
+    Customer.find({ business_id, opted_out: false, ...locationFilter })
       .select('name phone email added_at last_winback_sent')
       .lean(),
     ReviewRequest.aggregate([
@@ -193,10 +207,19 @@ const markSent = async (req, res) => {
       return lockedResponse(res, myBusiness, { kind: 'quota', feature: 'win_back_contacts', limit: limits.win_back_contacts });
     }
   }
+  // A branch manager may only mark-sent for a customer within their own
+  // scope -- same rule as the due-customers list above.
+  let locationFilter;
+  try {
+    locationFilter = await getLocationScopeFilter(req);
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({ error: err.message });
+  }
+
   const { customerId } = req.params;
 
   const customer = await Customer.findOneAndUpdate(
-    { _id: customerId, business_id },
+    { _id: customerId, business_id, ...locationFilter },
     { $set: { last_winback_sent: new Date() } },
     { new: true }
   ).select('_id last_winback_sent');
