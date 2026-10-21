@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * referral.controller.js
  * Engine A referral program.
@@ -362,7 +362,7 @@ const redeemReferral = async (req, res) => {
     return res.status(409).json({ error: 'This person is already an existing customer -- not counted as a new referral.' });
   }
   if (isSelfReferral) {
-    return res.status(409).json({ error: 'This code belongs to the same customer -- can’t refer themselves.' });
+    return res.status(409).json({ error: 'This code belongs to the same customer -- can\'t refer themselves.' });
   }
 
   await ReferralSignup.create({
@@ -520,23 +520,19 @@ const getReferralStats = async (req, res) => {
 // GET /api/referrals/referrers -- owner or staff
 // Every customer who has referred at least one person, with their point
 // total -- a plain leaderboard, separate from the "needs action" rewards
-// list. Supports the same ?location_id= branch scoping as getReferralStats.
+// list. Deliberately business-wide, not branch-filtered: a referred
+// customer can redeem their reward at any branch, so a referrer's points
+// count every redemption anywhere in the business (same rule as
+// listRewardsEarned -- the reward program itself isn't branch-aware).
 const listReferrers = async (req, res) => {
   const business_id = req.user.business_id;
   if (!business_id) {
     return res.status(403).json({ error: 'No business associated with this account.' });
   }
 
-  let locationFilter;
-  try {
-    locationFilter = await getLocationScopeFilter(req);
-  } catch (err) {
-    return res.status(err.statusCode || 400).json({ error: err.message });
-  }
-
   const referrals = await Referral.find({ business_id }).populate('customer_id', 'name').lean();
   const counts = await ReferralSignup.aggregate([
-    { $match: { business_id: toObjectId(business_id), ...locationFilter } },
+    { $match: { business_id: toObjectId(business_id) } },
     { $group: { _id: '$referral_id', count: { $sum: 1 } } },
   ]);
   const countMap = {};
