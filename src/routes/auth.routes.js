@@ -406,7 +406,7 @@ router.post(
       // here rather than trusted from the client, same reasoning as every
       // other server-side permission check in this build.
       if (user.role === 'owner') {
-        const locationCount = await Location.countDocuments({ business_id: user.business_id });
+        const locationCount = await Location.countDocuments({ business_id: user.business_id, status: 'active' });
         multiLocation = locationCount > 1;
       }
     }
@@ -469,7 +469,7 @@ router.post(
       }
       onboardingCompleted = business ? !!business.onboarding_completed : true;
       if (user.role === 'owner') {
-        const locationCount = await Location.countDocuments({ business_id: user.business_id });
+        const locationCount = await Location.countDocuments({ business_id: user.business_id, status: 'active' });
         multiLocation = locationCount > 1;
       }
     }

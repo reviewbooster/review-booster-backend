@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * src/controllers/location.controller.js
  *
@@ -80,6 +80,9 @@ const setActiveLocation = async (req, res) => {
   if (!location) {
     return res.status(404).json({ error: 'Location not found.' });
   }
+  if (location.status !== 'active') {
+    return res.status(400).json({ error: 'That location has been removed and can no longer be selected.' });
+  }
   if (role !== 'owner' && role !== 'super_admin') {
     const me = await User.findById(req.user.id).select('location_ids').lean();
     const allowed = ((me && me.location_ids) || []).some((id) => String(id) === String(location_id));
@@ -160,6 +163,25 @@ const updateLocation = async (req, res) => {
       return res.status(400).json({ error: 'Set a different default location before deactivating this one.' });
     }
     location.status = status;
+
+    if (status === 'inactive') {
+      // Unassign any staff whose only/one of their locations was this one --
+      // keep the account, just remove access to this now-inactive branch
+      // (agreed behavior: deactivate, never delete, and never touch login).
+      await User.updateMany(
+        { business_id: req.user.business_id, location_ids: location._id },
+        { $pull: { location_ids: location._id } }
+      );
+      // Anyone whose active_location_id pointed at this location needs a
+      // new one -- fall back to their first remaining assigned location,
+      // or null if they have none left (branch dashboard will prompt them
+      // to pick one, same as a brand new staff account).
+      const affected = await User.find({ business_id: req.user.business_id, active_location_id: location._id }).select('_id location_ids');
+      for (const u of affected) {
+        const next = (u.location_ids && u.location_ids.length > 0) ? u.location_ids[0] : null;
+        await User.updateOne({ _id: u._id }, { $set: { active_location_id: next } });
+      }
+    }
   }
 
   if (is_default === true && !location.is_default) {
