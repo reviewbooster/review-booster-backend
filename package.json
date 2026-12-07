@@ -1,7 +1,7 @@
 {
-  "name": "review-booster-backend",
+  "name": "grox-backend",
   "version": "1.0.0",
-  "description": "ReviewBooster — multi-tenant Google review SaaS backend",
+  "description": "GroX — multi-tenant Google review SaaS backend",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

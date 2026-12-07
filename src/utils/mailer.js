@@ -33,13 +33,13 @@ function createTransporter() {
 const sendPasswordResetEmail = async (toEmail, resetLink) => {
   const transporter = createTransporter();
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
-    subject: 'ReviewBooster \u2014 Password Reset Link',
+    subject: 'GroX \u2014 Password Reset Link',
     html:
       '<div style="font-family:sans-serif;max-width:480px;margin:auto">' +
       '<h2 style="color:#7c3aed">Password Reset</h2>' +
-      '<p>You requested a password reset for your ReviewBooster super admin account.</p>' +
+      '<p>You requested a password reset for your GroX super admin account.</p>' +
       '<p><a href="' + resetLink + '" style="display:inline-block;padding:12px 24px;background:#7c3aed;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold">Reset Password</a></p>' +
       '<p style="color:#666;font-size:13px">This link expires in 1 hour.</p>' +
       '<p style="color:#666;font-size:13px">If you did not request this, ignore this email.</p>' +
@@ -52,13 +52,13 @@ const sendApprovalEmail = async (toEmail, ownerName, businessName) => {
   const loginUrl = (process.env.FRONTEND_URL || '') + '/login';
   const btnStyle = 'display:inline-block;padding:12px 28px;background:#7c3aed;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold';
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
-    subject: 'ReviewBooster \u2014 Your account is approved!',
+    subject: 'GroX \u2014 Your account is approved!',
     html:
       '<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px">' +
       '<h2 style="color:#7c3aed">You\'re in, ' + ownerName + '!</h2>' +
-      '<p>Your ReviewBooster account for <strong>' + businessName + '</strong> has been approved. You can now log in and start collecting reviews.</p>' +
+      '<p>Your GroX account for <strong>' + businessName + '</strong> has been approved. You can now log in and start collecting reviews.</p>' +
       '<p style="margin:24px 0"><a href="' + loginUrl + '" style="' + btnStyle + '">Log in to Dashboard</a></p>' +
       '<p style="color:#888;font-size:13px">Powered by Adcend</p>' +
       '</div>',
@@ -69,13 +69,13 @@ const sendRejectionEmail = async (toEmail, ownerName, businessName) => {
   const transporter = createTransporter();
   const waLink = process.env.ADMIN_WHATSAPP_URL || '';
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
-    subject: 'ReviewBooster \u2014 Account Application Update',
+    subject: 'GroX \u2014 Account Application Update',
     html:
       '<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px">' +
       '<h2 style="color:#7c3aed">Account Application Update</h2>' +
-      '<p>Hi ' + ownerName + ', unfortunately your ReviewBooster account for <strong>' + businessName + '</strong> could not be approved at this time.</p>' +
+      '<p>Hi ' + ownerName + ', unfortunately your GroX account for <strong>' + businessName + '</strong> could not be approved at this time.</p>' +
       '<p>If you think this is an error or would like to discuss, please reach out:</p>' +
       '<ul style="line-height:2.2">' +
       '<li>Email: <a href="mailto:adcendco@gmail.com">adcendco@gmail.com</a></li>' +
@@ -97,10 +97,10 @@ const sendFeedbackAlertEmail = async (toEmail, ownerName, businessName, rating, 
     'You received a new ' + rating + '-star review for ' + businessName + ' that needs your attention.\n\n' +
     (cleanFeedback ? 'Customer feedback: "' + cleanFeedback + '"\n\n' : '') +
     'View and reply here: ' + dashboardUrl + '\n\n' +
-    'This is a notification from your ReviewBooster dashboard.';
+    'This is a notification from your GroX dashboard.';
 
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
     subject: 'New ' + rating + '-star review for ' + businessName,
     text:    textBody,
@@ -111,7 +111,7 @@ const sendFeedbackAlertEmail = async (toEmail, ownerName, businessName, rating, 
       '<p style="font-size:20px;color:#f59e0b;letter-spacing:2px">' + stars + '</p>' +
       (cleanFeedback ? '<p style="background:#f9fafb;border-radius:8px;padding:12px;color:#374151">"' + escapeHtml(cleanFeedback) + '"</p>' : '') +
       '<p style="margin:24px 0"><a href="' + dashboardUrl + '" style="display:inline-block;padding:12px 28px;background:#7c3aed;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold">View & Reply</a></p>' +
-      '<p style="color:#888;font-size:13px">This is a notification from your ReviewBooster dashboard.</p>' +
+      '<p style="color:#888;font-size:13px">This is a notification from your GroX dashboard.</p>' +
       '</div>',
   });
 };
@@ -119,15 +119,15 @@ const sendFeedbackAlertEmail = async (toEmail, ownerName, businessName, rating, 
 const sendSupportReplyEmail = async (toEmail, guestName, replyText) => {
   const transporter = createTransporter();
   await transporter.sendMail({
-    from:    '"ReviewBooster Support" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX Support" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
-    subject: 'New reply to your ReviewBooster support chat',
+    subject: 'New reply to your GroX support chat',
     html:
       '<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px">' +
       '<h2 style="color:#7c3aed">You have a new reply</h2>' +
       '<p>Hi ' + guestName + ', our team replied to your support chat:</p>' +
       '<p style="background:#f9fafb;border-radius:8px;padding:12px;color:#374151">' + escapeHtml(replyText) + '</p>' +
-      '<p style="color:#666;font-size:13px">Reopen the Help & Support chat on the ReviewBooster login page to continue the conversation.</p>' +
+      '<p style="color:#666;font-size:13px">Reopen the Help & Support chat on the GroX login page to continue the conversation.</p>' +
       '<p style="color:#888;font-size:13px">Powered by Adcend</p>' +
       '</div>',
   });
@@ -147,7 +147,7 @@ const sendNewSignupNotification = async (ownerName, businessName, businessType, 
     'View in Admin Panel: ' + adminUrl;
 
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      adminEmail,
     subject: 'New signup: ' + businessName,
     text:    textBody,
@@ -171,7 +171,7 @@ const sendReferralCreditedEmail = async (toEmail, ownerName, newBusinessName, re
   const transporter = createTransporter();
   const dashboardUrl = (process.env.FRONTEND_URL || '') + '/dashboard/settings/billing';
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
     subject: 'Your referral credit has been applied',
     html:
@@ -189,13 +189,13 @@ const sendPlanActivatedEmail = async (toEmail, ownerName, businessName, planName
   const transporter = createTransporter();
   const dashboardUrl = (process.env.FRONTEND_URL || '') + '/dashboard/settings/billing';
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
     subject: 'Your ' + planName + ' plan is now active',
     html:
       '<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px">' +
       '<h2 style="color:#7c3aed">You\'re on ' + escapeHtml(planName) + ', ' + escapeHtml(ownerName) + '!</h2>' +
-      '<p>Your ReviewBooster plan for <strong>' + escapeHtml(businessName) + '</strong> has been activated for ' + days + ' days.</p>' +
+      '<p>Your GroX plan for <strong>' + escapeHtml(businessName) + '</strong> has been activated for ' + days + ' days.</p>' +
       '<p style="margin:24px 0"><a href="' + dashboardUrl + '" style="display:inline-block;padding:12px 28px;background:#7c3aed;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold">View Billing</a></p>' +
       '<p style="color:#888;font-size:13px">Powered by Adcend</p>' +
       '</div>',
@@ -205,13 +205,13 @@ const sendPlanActivatedEmail = async (toEmail, ownerName, businessName, planName
 const sendSignupOtpEmail = async (toEmail, code) => {
   const transporter = createTransporter();
   await transporter.sendMail({
-    from:    '"ReviewBooster" <' + process.env.SMTP_USER + '>',
+    from:    '"GroX" <' + process.env.SMTP_USER + '>',
     to:      toEmail,
-    subject: 'Your ReviewBooster verification code',
+    subject: 'Your GroX verification code',
     html:
       '<div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px">' +
       '<h2 style="color:#7c3aed">Verify your email</h2>' +
-      '<p>Enter this code to finish creating your ReviewBooster account:</p>' +
+      '<p>Enter this code to finish creating your GroX account:</p>' +
       '<p style="margin:24px 0;text-align:center">' +
       '<span style="display:inline-block;padding:14px 28px;background:#f9fafb;border-radius:8px;font-size:32px;font-weight:bold;letter-spacing:8px;color:#1f2937">' + escapeHtml(code) + '</span>' +
       '</p>' +

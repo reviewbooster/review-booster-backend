@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const mongoose = require('mongoose');
 
@@ -7,7 +7,7 @@ const { Schema } = mongoose;
 /**
  * business_referrals collection
  * Engine B — one short code per business, used to refer OTHER businesses
- * to ReviewBooster. Same short-code pattern as Engine A's customer
+ * to GroX. Same short-code pattern as Engine A's customer
  * Referral model, but scoped to businesses referring businesses.
  */
 const BusinessReferralSchema = new Schema(

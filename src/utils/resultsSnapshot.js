@@ -1,8 +1,8 @@
-'use strict';
+﻿'use strict';
 /**
  * resultsSnapshot.js
  * One place that works out a business's "results": the Google numbers the
- * owner typed in (ReviewBooster can't read Google) plus activity counted
+ * owner typed in (GroX can't read Google) plus activity counted
  * live from real records since they joined. Shared by the Your Results card
  * and the Success Story submission, so what an owner sees is exactly what
  * gets attached to their story. Nothing here is estimated.

@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * analytics.controller.js
  * Aggregated stats for the dashboard overview page.
@@ -554,7 +554,7 @@ const getByLocation = async (req, res) => {
 // GET /api/analytics/export?days=N  OR  ?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
 // A real multi-section PDF report (Executive Overview, Review Funnel,
 // Rating Breakdown, Channel Performance, Top Feedback Topics), branded with
-// both ReviewBooster's own logo and the business's own name/logo/color.
+// both GroX's own logo and the business's own name/logo/color.
 // Gated like the trend chart above -- same "Analytics" paid feature, same
 // reasoning: this is the deeper numbers, not the free headline stats.
 // Phase 4: plus optional &location_id=, same as getSummary (computeSummaryData

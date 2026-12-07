@@ -1,7 +1,7 @@
-'use strict';
+﻿'use strict';
 /**
  * businessReferral.controller.js
- * Engine B â€” businesses referring other businesses to ReviewBooster.
+ * Engine B â€” businesses referring other businesses to GroX.
  * Same "system tracks, human fulfills" philosophy as everything else:
  * the only thing applied automatically is B's one-time signup discount
  * display. A's reward is always a manual admin action.

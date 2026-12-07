@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const mongoose = require('mongoose');
 
@@ -151,7 +151,7 @@ const BusinessSchema = new Schema(
       type: [String],
       default: [],
     },
-    // The owner's own Google review count and rating. ReviewBooster can't
+    // The owner's own Google review count and rating. GroX can't
     // read Google, so these are typed in and always shown as "entered by
     // you". baseline = the starting point; updates = later readings, newest
     // last (capped so it can't grow without bound).

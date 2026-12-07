@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * billing.controller.js
  * Manual UPI billing â€” no payment gateway. Business owners see plan
@@ -208,7 +208,7 @@ const getPaymentInfo = async (req, res) => {
   if (settings.upi_id) {
     const params = new URLSearchParams({
       pa: settings.upi_id,
-      pn: settings.upi_payee_name || 'ReviewBooster',
+      pn: settings.upi_payee_name || 'GroX',
       cu: 'INR',
     });
     if (displayPrice > 0) params.set('am', String(displayPrice));

@@ -1,9 +1,9 @@
-'use strict';
+﻿'use strict';
 /**
  * utils/exportBranding.js
  * Shared CSV/PDF export helpers so every export in the app (reviews,
  * customers, the Analytics report, and any future ones) carries the same
- * two-brand header: ReviewBooster's own logo, and the business's own name
+ * two-brand header: GroX's own logo, and the business's own name
  * + logo (when they've set one) + brand color accent -- instead of each
  * controller re-implementing it slightly differently.
  */
@@ -12,7 +12,7 @@ const https = require('https');
 const http  = require('http');
 const path  = require('path');
 
-const BRAND_LINE   = 'ReviewBooster \u2014 Powered by Adcend | Marketing Agency';
+const BRAND_LINE   = 'Powered by ADcend | Business Growth & Technology';
 const BRAND_PURPLE = '#7C3AED';
 const LOGO_PATH    = path.join(__dirname, '../assets/logo-lockup.png');
 const LOGO_ASPECT  = 350 / 105; // logo-lockup.png is 350x105
@@ -79,7 +79,7 @@ function fetchImageBuffer(url) {
 
 /**
  * drawBrandHeader(doc, { title, business, businessLogoBuffer, pageWidth })
- * Shared two-brand header used by every PDF export: ReviewBooster's own
+ * Shared two-brand header used by every PDF export: GroX's own
  * logo-lockup top-left, the business's name (and logo, if they've set one)
  * top-right, a brand-color accent rule, then the report title + generated
  * date. Returns the Y position just below the header so callers know
@@ -101,7 +101,7 @@ function drawBrandHeader(doc, opts) {
     doc.image(LOGO_PATH, left, top, { width: logoWidth });
   } catch (e) {
     // Missing/unreadable asset file -- fall back to text so export still works.
-    doc.font('Helvetica-Bold').fontSize(13).fillColor(BRAND_PURPLE).text('ReviewBooster', left, top);
+    doc.font('Helvetica-Bold').fontSize(13).fillColor(BRAND_PURPLE).text('GroX', left, top);
   }
 
   if (business && business.name) {

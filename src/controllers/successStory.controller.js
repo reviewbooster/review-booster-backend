@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * successStory.controller.js
  * The owner's side of Success Stories: a short form (results are attached
@@ -13,14 +13,14 @@ const { buildResults } = require('../utils/resultsSnapshot');
 const CONSENT = {
   version: 'v1',
   statements: {
-    testimonial:   "Use my written testimonial in ReviewBooster's marketing.",
+    testimonial:   "Use my written testimonial in GroX's marketing.",
     business_name: 'Show my business name alongside it.',
-    results:       'Show my before/after results (Google reviews and rating, and my ReviewBooster activity).',
+    results:       'Show my before/after results (Google reviews and rating, and my GroX activity).',
     logo:          'Use my business logo.',
   },
   declaration:
     "I confirm I'm authorised to give these permissions for this business. I understand nothing is " +
-    'published until ReviewBooster approves it, and that I can withdraw my permission at any time.',
+    'published until GroX approves it, and that I can withdraw my permission at any time.',
 };
 const PERMISSION_KEYS = Object.keys(CONSENT.statements);
 
@@ -75,7 +75,7 @@ const saveMyStory = async (req, res) => {
   const testimonial    = String(body.testimonial || '').trim();
 
   if (whatChanged.length < 10 || whatChanged.length > 1000) {
-    return res.status(400).json({ error: 'Tell us what changed after using ReviewBooster (10 to 1000 characters).' });
+    return res.status(400).json({ error: 'Tell us what changed after using GroX (10 to 1000 characters).' });
   }
   if (happiestResult.length < 3 || happiestResult.length > 500) {
     return res.status(400).json({ error: 'Tell us which result you are happiest with (up to 500 characters).' });

@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * server.js â€” HTTP server entry point
@@ -16,7 +16,7 @@ const { startFollowUpReminderJob } = require('./jobs/followupReminders');
 const PORT = parseInt(process.env.PORT || '5000', 10);
 
 const server = app.listen(PORT, () => {
-  console.log(`[server] ReviewBooster API running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
+  console.log(`[server] GroX API running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
   // Auto-suspension retired -- expiry is now enforced live via
   // getEffectivePlanSlug() in planLimits.js (falls back to the "Expired"
   // plan's feature limits) instead of a nightly job flipping is_suspended.

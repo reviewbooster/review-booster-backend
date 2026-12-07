@@ -382,7 +382,7 @@ const uploadMyLogo = async (req, res) => {
   const dataUri = 'data:' + req.file.mimetype + ';base64,' + req.file.buffer.toString('base64');
 
   const uploadResult = await cloudinary.uploader.upload(dataUri, {
-    folder: 'reviewbooster/business-logos',
+    folder: 'grox/business-logos',
     public_id: String(req.user.business_id),
     overwrite: true,
     transformation: [{ width: 400, height: 400, crop: 'fill', gravity: 'face' }],
@@ -404,7 +404,7 @@ const deleteMyLogo = async (req, res) => {
   }
   const cloudinary = require('../config/cloudinary');
   try {
-    await cloudinary.uploader.destroy('reviewbooster/business-logos/' + String(req.user.business_id));
+    await cloudinary.uploader.destroy('grox/business-logos/' + String(req.user.business_id));
   } catch (e) {
     // Non-fatal -- proceed to clear the DB reference even if the Cloudinary delete fails
   }
@@ -702,7 +702,7 @@ const resetStaffPassword = async (req, res) => {
 };
 
 // GET /api/business/my-results -- owner or staff. The owner's own Google
-// numbers (typed in -- ReviewBooster can't read Google) plus activity counted
+// numbers (typed in -- GroX can't read Google) plus activity counted
 // live from real records since the business joined. Nothing is estimated.
 const getMyResults = async (req, res) => {
   if (!req.user.business_id) {
