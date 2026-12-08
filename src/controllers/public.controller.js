@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /**
  * public.controller.js
  * NO authentication -- hit by customers clicking review links.
@@ -280,6 +280,7 @@ const identifyCustomer = async (req, res) => {
   if (!customer) {
     customer = await Customer.create({
       business_id: request.business_id,
+      location_id: request.location_id || null,
       name:        name.trim(),
       phone:       cleanPhone,
       tags:        ['qr_scan'],
