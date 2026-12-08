@@ -157,7 +157,21 @@ async function resolveRedemptionLocationId(req, business_id) {
   const requestedId = req.body.location_id;
 
   if (req.user.role === 'owner' || req.user.role === 'super_admin') {
-    if (!requestedId || !mongoose.Types.ObjectId.isValid(requestedId)) {
+    // Single-location businesses have no branch picker anywhere in their UI --
+    // there's nothing for the frontend to send. Auto-resolve to their one
+    // location instead of demanding a location_id that doesn't conceptually
+    // exist for them yet.
+    if (!requestedId) {
+      const activeLocations = await Location.find({ business_id, status: 'active' }).select('_id').lean();
+      if (activeLocations.length === 1) return activeLocations[0]._id;
+      if (activeLocations.length === 0) return null;
+      // More than one active location and nothing was supplied -- this really
+      // is a multi-location business, so we do need to know which branch.
+      const err = new Error('location_id is required to record which branch this referral was redeemed at.');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (!mongoose.Types.ObjectId.isValid(requestedId)) {
       const err = new Error('location_id is required to record which branch this referral was redeemed at.');
       err.statusCode = 400;
       throw err;
